@@ -1,33 +1,33 @@
-# Job Agent — personal opportunity dashboard
+# Job search
 
-A one-page dashboard for Terry's own job search: matched openings with the platforms to apply on, side-income ideas, and the
-status of the PM portfolio artifacts. Open `job_agent.html` in a browser; there is no server and no build.
+**Live: [terry-resume.github.io/Job-Agent](https://terry-resume.github.io/Job-Agent/)**
 
-> **This is a personal tool, not part of Kato.8 studio operations.** It sits in the **Kato.8 internal-tools suite** (ten
-> tools plus the [`central-command`](https://github.com/Terry-Resume/central-command) hub, built on
-> [`@kato8/core`](https://github.com/Terry-Resume/kato8-core)) only so the hub can list it, and the registry marks it
-> `personal` and `super_admin`-only. It uses none of the suite's auth, data or AI services.
+A job search tracker. It scores openings against a profile, explains the score, and follows each application by stage.
 
-## What it is, and is not
+Built with React and Vite. All people, games and numbers are fictional.
 
-- A **hand-written snapshot** (the header says May 2026). Counts such as "158 on LinkedIn" and the salary ranges were true
-  when written and are not refreshed; each "Apply" button opens a search-results page, not a specific posting.
-- It does **not** scrape job boards, store anything, call any API or apply for you. The only script switches between tabs.
-- Nothing is saved: no cookies, no `localStorage`, no tracking.
+## What it shares
 
-## Tests
+- Roles opened in People are listed here
+- Applying to the studio sends the application to Hiring in People
+- Stage changes made there show up here
+
+The candidate and every company are fictional.
+
+## How the apps share data
+
+This is one of twelve apps for Lantern Row Games, a fictional studio. They are all published under one address, so they share storage in the visitor’s browser. `studio/` answers `fetch('/api/…')` calls from that storage and tells every open tab when something changes. There is no server and no sign-in. Each visitor has their own copy of the data, and “Reset sample data” in the app menu restores the original.
+
+Every repository carries the same `studio/` folder, so a change to it needs copying to the other eleven.
+
+The other apps: [Projects](https://terry-resume.github.io/PM-Tool/), [Calendar](https://terry-resume.github.io/Calendar-Scheduler/), [Documents](https://terry-resume.github.io/Document-Repo/), [People](https://terry-resume.github.io/HR-Tool/), [Assistant](https://terry-resume.github.io/Executive-Assistant/), [Video](https://terry-resume.github.io/Video-Editor/), [Social](https://terry-resume.github.io/Social-Media-Dash/), [Finance](https://terry-resume.github.io/burnrate-finance/), [Analytics](https://terry-resume.github.io/prism-analytics/), [AI quality](https://terry-resume.github.io/PRD/), [Legal](https://terry-resume.github.io/Legal-Agent/).
+
+## Run it
 
 ```bash
 npm install
-npm test     # jsdom: the page loads without errors, tabs switch, every link is https with rel=noopener, no keys in the file
+npm run dev
+npm run build
 ```
 
-## Known limits
-
-- The two links at the bottom of the portfolio tab point to `github.com/terryjteng/…`, not to the `Terry-Resume`
-  organization that holds the suite. Check that account name before sharing the page, and update the links if it moved.
-- Public by default: this repo describes an active job search. Make it private if you would rather an employer not read it.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+Run on its own, an app works with its own copy of the sample data. Pushing to `main` publishes the site through GitHub Actions.
