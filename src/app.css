@@ -35,3 +35,8 @@
 .empty { padding: 48px 0; }
 .empty button { margin-top: 16px; }
 @media (max-width: 640px) { .page { padding: 20px 16px 48px; } .jobs > li { flex-wrap: wrap; gap: 14px; } .job { flex-basis: calc(100% - 80px); } .apps li { flex-direction: column; } .stage { text-align: left; justify-items: start; } }
+.why { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.why .up { color: #1C6B3A; }
+.why .down { color: #A3231F; font-weight: 600; }
+.why .zero { color: var(--sr-muted); }
+.page header .frame { max-width: 720px; margin-top: 6px; padding: 8px 12px; border-left: 3px solid var(--area); background: #fff; border-radius: 0 6px 6px 0; color: var(--sr-ink); font-size: 14px; }

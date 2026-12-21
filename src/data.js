@@ -5,7 +5,18 @@ export const CANDIDATE = { name: 'Alex Moreno', headline: 'Senior product manage
 export const PROFILE = {
   skills: ['roadmap', 'analytics', 'live ops', 'discovery', 'sql', 'planning', 'delivery', 'pricing', 'research'],
   titles: ['product', 'producer', 'program'],
+  domains: ['game', 'creator', 'studio'],
+  minPay: 130000,
+  city: 'los angeles',
   remote: true,
+}
+
+// The most each signal can add. They sum to 100, so a perfect match scores 100 and nothing else does.
+export const WEIGHTS = { role: 25, skills: 24, pay: 20, location: 15, level: 10, domain: 6 }
+
+const payMid = pay => {
+  const n = [...(pay || '').matchAll(/\$\s?(\d+(?:\.\d+)?)\s*(k)?/gi)].map(m => Number(m[1]) * (m[2] ? 1000 : 1))
+  return n.length ? n.reduce((a, x) => a + x, 0) / n.length : null
 }
 
 export const OUTSIDE = [
@@ -25,15 +36,35 @@ export const CHECKLIST = [
   { id: 'api', title: 'API and data model notes', shows: 'Technical depth' },
 ]
 
-/** 0 to 100, with the reasons, so the score can be argued with. */
-export function fit(job) {
+/**
+ * 0 to 100, with a reason and its points for every signal, so the score can be argued with.
+ * Signals can also subtract: a role that asks for more seniority than the profile loses points.
+ */
+export function fit(job, profile = PROFILE, w = WEIGHTS) {
   const text = `${job.title} ${job.summary}`.toLowerCase()
   const reasons = []
-  let score = 20
-  if (PROFILE.titles.some(t => job.title.toLowerCase().includes(t))) { score += 30; reasons.push('Right kind of role') }
-  const skills = PROFILE.skills.filter(s => text.includes(s))
-  score += Math.min(36, skills.length * 12)
-  if (skills.length) reasons.push(`Mentions ${skills.join(', ')}`)
-  if (/remote/i.test(job.location)) { score += 14; reasons.push('Remote') } else reasons.push(job.location)
-  return { score: Math.min(100, score), reasons }
+  const add = (pts, why) => { reasons.push({ pts: Math.round(pts), why }) }
+
+  add(profile.titles.some(t => job.title.toLowerCase().includes(t)) ? w.role : 0, profile.titles.some(t => job.title.toLowerCase().includes(t)) ? 'right kind of role' : 'different kind of role')
+  const skills = profile.skills.filter(s => text.includes(s))
+  add(Math.min(w.skills, skills.length * (w.skills / 3)), skills.length ? `mentions ${skills.join(', ')}` : 'none of the target skills mentioned')
+
+  const mid = payMid(job.pay)
+  if (/revenue share/i.test(job.pay || '')) add(w.pay * 0.25, 'revenue share, no salary')
+  else if (mid == null) add(w.pay * 0.5, 'pay not listed')
+  else add(Math.min(1, mid / profile.minPay) * w.pay, mid >= profile.minPay ? 'pay meets the target' : `pay about ${Math.round((1 - mid / profile.minPay) * 100)}% under the target`)
+
+  const loc = (job.location || '').toLowerCase()
+  if (/remote/.test(loc)) add(w.location, 'remote')
+  else if (loc.includes(profile.city)) add(w.location * 0.6, `${job.location}, in the home city`)
+  else add(0, `${job.location}, would mean moving`)
+
+  if (/\bprincipal\b|\bdirector\b|\bten years\b|\b10\+? years\b/.test(text)) add(-w.level * 1.5, 'asks for more seniority than the profile')
+  else if (/\bsenior\b|\blead\b/.test(text)) add(w.level, 'senior level, matches the profile')
+  else add(w.level * 0.5, 'level not stated')
+
+  if (profile.domains.some(d => text.includes(d) || (job.company || '').toLowerCase().includes(d))) add(w.domain, 'games or creator tools')
+
+  const score = Math.max(0, Math.min(100, reasons.reduce((a, r) => a + r.pts, 0)))
+  return { score, reasons }
 }

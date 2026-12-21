@@ -31,7 +31,7 @@ function Openings({ jobs, mine, onApply }) {
                 <h2>{j.title}</h2>
                 <p className="where">{j.company}, {j.location}. {j.pay}</p>
                 <p>{j.summary}</p>
-                <p className="why">{j.reasons.join('. ')}.</p>
+                <p className="why">{j.reasons.map(r => <span key={r.why} className={r.pts > 0 ? 'up' : r.pts < 0 ? 'down' : 'zero'}>{r.pts > 0 ? '+' : ''}{r.pts} {r.why}</span>)}</p>
                 {notes?.id === j.id && (
                   <form onSubmit={e => { e.preventDefault(); onApply(j, notes.text); setNotes(null) }}>
                     <label htmlFor={`note-${j.id}`}>Why you, in a sentence</label>
@@ -101,6 +101,7 @@ export default function App() {
       <header>
         <h1>{CANDIDATE.name}’s job search</h1>
         <p>{CANDIDATE.headline}. {jobs.length} openings, {active} active {active === 1 ? 'application' : 'applications'}. Every company here is fictional.</p>
+        <p className="frame">This is the candidate’s side of the studio’s hiring loop. {STUDIO.name}’s open roles come from People, and applying to one sends the application to Hiring there, where the studio moves it through stages.</p>
       </header>
       <nav aria-label="Views">{Object.entries(TABS).map(([k, l]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{l}{k === 'applications' && mine.length > 0 && ` (${mine.length})`}</button>)}</nav>
       <main>
